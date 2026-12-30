@@ -1,0 +1,6 @@
+*.elc
+test/*.elc
+/.elpa/
+*-autoloads.el
+coverage.lcov
+coverage.txt

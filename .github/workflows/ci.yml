@@ -1,0 +1,60 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        emacs_version: ['29.4', '30.2', '31.1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
+        with:
+          version: ${{ matrix.emacs_version }}
+      - name: Install dev packages
+        run: |
+          emacs -Q --batch --eval "(progn
+            (require 'package)
+            (add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\") t)
+            (package-initialize)
+            (package-refresh-contents)
+            (dolist (pkg '(package-lint relint undercover))
+              (unless (package-installed-p pkg)
+                (package-install pkg))))"
+      - name: Byte-compile
+        run: make compile
+      - name: Checkdoc
+        run: make checkdoc
+      - name: Relint
+        run: make relint
+      - name: Package lint
+        run: make lint
+      - name: Test
+        run: make test
+      - name: Coverage
+        run: |
+          make coverage | tee coverage.txt
+          {
+            echo "### Coverage (Emacs ${{ matrix.emacs_version }})"
+            echo '```'
+            tail -n 20 coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage artifact
+        if: ${{ matrix.emacs_version == '30.2' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage.lcov

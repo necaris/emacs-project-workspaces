@@ -1,0 +1,52 @@
+* project-workspaces
+
+[[https://github.com/necaris/emacs-project-workspaces/actions/workflows/ci.yml][https://github.com/necaris/emacs-project-workspaces/actions/workflows/ci.yml/badge.svg]]
+
+Workspace-aware repository and worktree navigation, compact =project-name= formatting with automatic collision disambiguation, and an =fd=-backed =project--files-in-directory= accelerator for Emacs.
+
+Expects workspace roots laid out with primary checkouts (or symlinks) at =<workspace>/[<org>/]<repo>= and linked worktrees under =<workspace>/.worktrees/[<org>/]<repo>/<worktree>=.
+
+** Installation
+
+#+begin_src emacs-lisp
+(use-package project-workspaces
+  :vc (:url "https://github.com/necaris/emacs-project-workspaces"))
+#+end_src
+
+With Elpaca:
+
+#+begin_src emacs-lisp
+(use-package project-workspaces
+  :ensure (:host github :repo "necaris/emacs-project-workspaces"))
+#+end_src
+
+** Configuration
+
+#+begin_src emacs-lisp
+(require 'project-workspaces)
+(setq project-workspaces-dirs '("~/repos/work" "~/repos/personal"))
+(project-workspaces-setup)
+
+(with-eval-after-load 'project
+  (keymap-set project-prefix-map "w" #'project-workspaces-repo)
+  (keymap-set project-prefix-map "W" #'project-workspaces-dispatch)
+  (keymap-set project-prefix-map "m" #'project-workspaces-repo-magit)
+  (keymap-set project-prefix-map "a" #'project-workspaces-repo-agent-shell))
+#+end_src
+
+** Features
+
+- *Repo and worktree picker:* =project-workspaces-repo=, =project-workspaces-repo-magit=, =project-workspaces-repo-agent-shell=, and the =project-workspaces-dispatch= transient (with optional =worktrunk= actions when inside a Git repository).
+- *Compact project naming:* Formats =project-name= as =REPO[/BRANCH][/SUBDIR]=, adding workspace and/or org prefixes only when the same repo name appears in multiple workspaces or orgs. =project-workspaces-current-name= caches the result per =default-directory= (evicted on =vc-refresh-state=), with an optional =omit-branch= flag for mode lines.
+- *=fd= file listing:* Accelerates local =project--files-in-directory= calls with =fd= when available (falling back cleanly to the original implementation for remote directories, missing =fd=, or errors), honoring =C-u C-x p f= (=include-all=).
+- *Optional integrations:* Wires into =project=, =transient=, =embark= (transforming =project-workspaces-repo= candidates into =file= targets and adding =v=/=a=/=p= bindings on =embark-file-map=), =magit=, =agent-shell=, and =worktrunk= via =with-eval-after-load= / autoloads. No external packages are required.
+
+** Customization
+
+| Variable                  | Default | Purpose                                                                 |
+|---------------------------+---------+-------------------------------------------------------------------------|
+| ~project-workspaces-dirs~ | ~nil~   | Workspace directories laid out as ~PATH/~ plus ~.worktrees/PATH/BRANCH/~ |
+
+** License
+
+GPL-3.0-or-later. See [[file:LICENSE][LICENSE]].
