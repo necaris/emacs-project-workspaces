@@ -453,7 +453,7 @@ when `fd' is missing, or when `fd' exits non-zero."
                                (concat "--exclude="
                                        (if (string-prefix-p "./" pat) (substring pat 1) pat)))
                              ignores)
-                   ,@(if project-files-relative-names
+                   ,@(if (bound-and-true-p project-files-relative-names)
                          '("--strip-cwd-prefix=always")
                        (list "--" "" (directory-file-name localdir)))))
            status res)

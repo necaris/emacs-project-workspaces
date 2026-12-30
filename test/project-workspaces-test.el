@@ -5,6 +5,9 @@
 (require 'project)
 (require 'project-workspaces)
 
+;; Not defined in Emacs 29's built-in `project.el'.
+(defvar project-files-relative-names)
+
 (project-workspaces-setup)
 
 (defmacro project-workspaces-test--with-tmp (var &rest body)
